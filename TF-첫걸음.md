@@ -178,7 +178,7 @@ california_housing_dataframe.describe()
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74801459-05378080-531a-11ea-9857-b94ec06bf469.png)
 
-## 첫 번째 모델 만들기
+## 2.3  첫 번째 모델 만들기
 
 이 실습에서는 label(target이라고도 함) 역할을 하는 `median_house_value`에 대한 예측을 시도합니다. 입력 특성으로는 `total_rooms`를 사용합니다.
 
@@ -231,7 +231,7 @@ targets = california_housing_dataframe["median_house_value"]
 
 ```python
 # Use gradient descent as the optimizer for training the model.
-my_optimizer=tf.train.GradientDescentOptimizer(learning_rate=0.0000001)
+my_optimizer = tf.train.GradientDescentOptimizer(learning_rate=0.0000001)
 my_optimizer = tf.contrib.estimator.clip_gradients_by_norm(my_optimizer, 5.0)
 
 # Configure the linear regression model with our feature columns and optimizer.
@@ -367,4 +367,214 @@ Root Mean Squared Error: 237.295
 이 질문이야말로 모든 모델 개발자들의 숙제입니다. 모델 오차를 줄이는 몇 가지 기본적인 전략을 수립해 보겠습니다.
 
 가장 처음에 할 수 있는 일은 **전반적 요약 통계**를 참조하여 **예측과 타겟의 일치율**을 조사하는 것입니다.
+
+```python
+calibration_data = pd.DataFrame()
+calibration_data["predictions"] = pd.Series(predictions)
+calibration_data["targets"] = pd.Series(targets)
+calibration_data.describe()
+```
+![image](https://user-images.githubusercontent.com/34606508/74803498-70845100-5320-11ea-887a-4284de1e06fa.png)
+
+이 정보는 유용해 보입니다. 
+평균 값을 모델의 RMSE와 비교해 보면 어떠한가요? 다양한 분위는 어떠한가요?
+
+학습한 데이터와 선을 시각화할 수도 있습니다. 
+단일 특성에 대한 선형 회귀는 입력 x를 출력 y에 매핑하는 직선으로 표현될 수 있습니다.
+우선 판독 가능한 산포도를 그릴 수 있도록 균일한 무작위 데이터 샘플을 추출합니다.
+
+```python
+sample = california_housing_dataframe.sample(n=300)
+```
+
+그 다음 산포도와 함께 모델의 바이어스 항와 특성 가중치를 바탕으로 학습한 선을 그리겠습니다. 이 선은 빨간색으로 표시됩니다.
+```python
+# Get the min and max total_rooms values.
+x_0 = sample["total_rooms"].min()
+x_1 = sample["total_rooms"].max()
+
+# Retrieve the final weight and bias generated during training.
+weight = linear_regressor.get_variable_value('linear/linear_model/total_rooms/weights')[0]
+bias = linear_regressor.get_variable_value('linear/linear_model/bias_weights')
+
+# Get the predicted median_house_values for the min and max total_rooms values.
+y_0 = weight * x_0 + bias 
+y_1 = weight * x_1 + bias
+
+# Plot our regression line from (x_0, y_0) to (x_1, y_1).
+plt.plot([x_0, x_1], [y_0, y_1], c='r')
+
+# Label the graph axes.
+plt.ylabel("median_house_value")
+plt.xlabel("total_rooms")
+
+# Plot a scatter plot from our data sample.
+plt.scatter(sample["total_rooms"], sample["median_house_value"])
+
+# Display graph.
+plt.show()
+```
+![image](https://user-images.githubusercontent.com/34606508/74803575-bccf9100-5320-11ea-826b-547692151e2d.png)
+
+***
+
+## 모델 Hyperparameter(초매개변수) 조정
+이 실습에서는 편의를 위해 위 모든 코드를 단일 함수에 넣었습니다. 다른 매개변수로 함수를 호출하여 효과를 확인할 수 있습니다.
+
+이 함수에서 균등하게 10개로 나눈 기간으로 학습을 진행하여 모델의 개선을 기간별로 살펴보겠습니다.
+
+각 기간에 대한 학습 손실을 계산하고 그래프로 그리겠습니다. 이를 통해 모델이 수렴되는 시점을 판단하거나 반복이 더 필요함을 확인할 수 있습니다.
+
+또한 모델이 학습한 특성 가중치와 바이어스 항을 시간별로 도식화하겠습니다. 이는 모델이 수렴되는 모습을 확인하는 또 다른 방법입니다.
+
+```python
+def train_model(learning_rate, steps, batch_size, input_feature="total_rooms"):
+  """Trains a linear regression model of one feature.
+  
+  Args:
+    learning_rate: A `float`, the learning rate.
+    steps: A non-zero `int`, the total number of training steps. A training step
+      consists of a forward and backward pass using a single batch.
+    batch_size: A non-zero `int`, the batch size.
+    input_feature: A `string` specifying a column from `california_housing_dataframe`
+      to use as input feature.
+  """
+  
+  periods = 10
+  steps_per_period = steps / periods
+
+  my_feature = input_feature
+  my_feature_data = california_housing_dataframe[[my_feature]]
+  my_label = "median_house_value"
+  targets = california_housing_dataframe[my_label]
+
+  # Create feature columns.
+  feature_columns = [tf.feature_column.numeric_column(my_feature)]
+  
+  # Create input functions.
+  training_input_fn = lambda:my_input_fn(my_feature_data, targets, batch_size=batch_size)
+  prediction_input_fn = lambda: my_input_fn(my_feature_data, targets, num_epochs=1, shuffle=False)
+  
+  # Create a linear regressor object.
+  my_optimizer = tf.train.GradientDescentOptimizer(learning_rate=learning_rate)
+  my_optimizer = tf.contrib.estimator.clip_gradients_by_norm(my_optimizer, 5.0)
+  linear_regressor = tf.estimator.LinearRegressor(
+      feature_columns=feature_columns,
+      optimizer=my_optimizer
+  )
+
+  # Set up to plot the state of our model's line each period.
+  plt.figure(figsize=(15, 6))
+  plt.subplot(1, 2, 1)
+  plt.title("Learned Line by Period")
+  plt.ylabel(my_label)
+  plt.xlabel(my_feature)
+  sample = california_housing_dataframe.sample(n=300)
+  plt.scatter(sample[my_feature], sample[my_label])
+  colors = [cm.coolwarm(x) for x in np.linspace(-1, 1, periods)]
+
+  # Train the model, but do so inside a loop so that we can periodically assess
+  # loss metrics.
+  print("Training model...")
+  print("RMSE (on training data):")
+  root_mean_squared_errors = []
+  for period in range (0, periods):
+    # Train the model, starting from the prior state.
+    linear_regressor.train(
+        input_fn=training_input_fn,
+        steps=steps_per_period
+    )
+    # Take a break and compute predictions.
+    predictions = linear_regressor.predict(input_fn=prediction_input_fn)
+    predictions = np.array([item['predictions'][0] for item in predictions])
+    
+    # Compute loss.
+    root_mean_squared_error = math.sqrt(
+        metrics.mean_squared_error(predictions, targets))
+    # Occasionally print the current loss.
+    print("  period %02d : %0.2f" % (period, root_mean_squared_error))
+    # Add the loss metrics from this period to our list.
+    root_mean_squared_errors.append(root_mean_squared_error)
+    # Finally, track the weights and biases over time.
+    # Apply some math to ensure that the data and line are plotted neatly.
+    y_extents = np.array([0, sample[my_label].max()])
+    
+    weight = linear_regressor.get_variable_value('linear/linear_model/%s/weights' % input_feature)[0]
+    bias = linear_regressor.get_variable_value('linear/linear_model/bias_weights')
+
+    x_extents = (y_extents - bias) / weight
+    x_extents = np.maximum(np.minimum(x_extents,
+                                      sample[my_feature].max()),
+                           sample[my_feature].min())
+    y_extents = weight * x_extents + bias
+    plt.plot(x_extents, y_extents, color=colors[period]) 
+  print("Model training finished.")
+
+  # Output a graph of loss metrics over periods.
+  plt.subplot(1, 2, 2)
+  plt.ylabel('RMSE')
+  plt.xlabel('Periods')
+  plt.title("Root Mean Squared Error vs. Periods")
+  plt.tight_layout()
+  plt.plot(root_mean_squared_errors)
+
+  # Output a table with calibration data.
+  calibration_data = pd.DataFrame()
+  calibration_data["predictions"] = pd.Series(predictions)
+  calibration_data["targets"] = pd.Series(targets)
+  display.display(calibration_data.describe())
+
+  print("Final RMSE (on training data): %0.2f" % root_mean_squared_error)
+```
+
+실습 1: 180 이하의 RMSE 달성
+모델 Hyperparameter를 조정하여 타겟 분포와 더 잘 일치하도록 손실을 개선합니다. 
+5분이 지나도록 RMSE를 180 이하로 떨어뜨리지 못한 경우 해결 방법에을 확인하여 가능한 조합을 알아보세요.
+
+초기 값
+```python
+train_model(
+    learning_rate=0.00001,
+    steps=100,
+    batch_size=1
+)
+```
+
+가능한 해결 방법 중 하나
+'''python
+train_model(
+    learning_rate=0.00002,
+    steps=500,
+    batch_size=5
+)
+'''
+![image](https://user-images.githubusercontent.com/34606508/74804384-70d21b80-5323-11ea-96bc-05203b733639.png)
+![image](https://user-images.githubusercontent.com/34606508/74804408-88a99f80-5323-11ea-8353-ba030f2f3fdc.png)
+
+### 모델 조정에 대한 표준 휴리스틱이 있는가?
+
+흔히 제기되는 질문입니다. 단적으로 말해, 다양한 초매개변수의 효과는 데이터에 따라 다릅니다. 따라서 알기 쉽고 확고한 규칙은 존재하지 않으며, 실제 데이터로 테스트하는 과정이 필요합니다.
+
+그러나 유용하게 참고할 만한 몇 가지 경험칙이 있습니다.
+
+ * 학습 오차는 점차 감소합니다. 처음에는 급격히 감소하다가 학습이 수렴됨에 따라 결국 한계에 다다릅니다.
+ * 학습이 수렴되지 않았다면 더 오래 실행해 보세요.
+ * 학습 오차가 너무 천천히 감소하는 경우 학습률을 높이면 더 빨리 감소할 수 있습니다.
+   * 학습률이 너무 높다면 정반대 현상이 나타나기도 합니다.
+ * 학습 오차가 크게 요동한다면 학습률을 낮춰보세요.
+   * 학습률을 낮추면서 단계 수 또는 배치 크기를 늘리면 좋은 결과가 나타나는 경우가 많습니다.
+ * 배치 크기가 너무 작아도 불안정성이 나타날 수 있습니다. 처음에는 100, 1000 등의 큰 값을 사용한 후 성능이 악화되지 않는 선까지 낮추세요.
+
+효과는 데이터에 따라 달라지므로 이러한 경험칙을 무조건적으로 따라서는 안 됩니다. 실험과 검증을 항상 반복하세요.
+
+***
+
+#  3. 합성 특성과 이상점
+
+**학습 목표:**
+  * 다른 두 특성의 비율로 합성 특성을 만든다
+  * 새 특성을 선형 회귀 모델의 입력으로 사용한다
+  * 입력 데이터에서 이상점을 식별 및 삭제하여 모델의 효율성을 개선한다
+
+***
 
