@@ -3,6 +3,8 @@ Pandas는 데이터 분석 및 모델링에 중요한 라이브러리이며 Tens
 
 ***
 
+## 기본 개념
+
 기본적으로 Pandas API를 가져와서 API 버전을 출력하는 코드입니다.
 ```python
 from __future__ import print_function
@@ -52,3 +54,37 @@ Pandas의 좋은 기능 중 하나는 그래핑입니다.
 california_housing_dataframe.hist('housing_median_age')
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74795277-dd8bec80-5308-11ea-9cbd-6c8d5baac7fe.png)
+
+***
+
+## 데이터 액세스
+
+Python dict/list 작업을 사용하여 DataFrame 데이터에 액세스할 수 있습니다.
+```python
+cities = pd.DataFrame({ 'City name': city_names, 'Population': population })
+print(type(cities['City name']))
+cities['City name']
+
+print(type(cities['City name'][1]))
+cities['City name'][1]
+
+print(type(cities[0:2]))
+cities[0:2]
+```
+실행 결과
+```
+<class 'pandas.core.series.Series'>
+0    San Francisco
+1         San Jose
+2       Sacramento
+Name: City name, dtype: object
+
+<class 'str'>
+San Jose
+
+<class 'pandas.core.frame.DataFrame'>
+       City name  Population
+0  San Francisco      852469
+1       San Jose     1015785
+```
+
