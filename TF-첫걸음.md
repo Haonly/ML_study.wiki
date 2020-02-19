@@ -158,23 +158,9 @@ california_housing_dataframe = pd.read_csv("https://download.mlcc.google.com/mle
 확률적 경사하강법(SGD)의 성능에 악영향을 줄 수 있는 의도치 않은 정렬 효과를 방지하고자 데이터를 무작위로 추출합니다. 
 또한 일반적으로 사용하는 학습률 범위에서 보다 쉽게 학습할 수 있도록 median_house_value를 천 단위로 조정합니다.
 ```python
-california_housing_dataframe = california_housing_dataframe.reindex(
-    np.random.permutation(california_housing_dataframe.index))
+california_housing_dataframe = california_housing_dataframe.reindex(np.random.permutation(california_housing_dataframe.index))
+
 california_housing_dataframe["median_house_value"] /= 1000.0
+
 california_housing_dataframe
-```
-```
-	longitude	latitude	housing_median_age	total_rooms	total_bedrooms	population	households	median_income	median_house_value
-12747	-121.8	38.7	24.0	3794.0	848.0	2225.0	864.0	2.8	95.3
-11879	-121.3	38.0	8.0	1904.0	255.0	895.0	242.0	5.7	155.7
-16577	-122.7	39.0	18.0	793.0	148.0	186.0	59.0	2.3	162.5
-1263	-117.1	32.7	16.0	6075.0	1816.0	2592.0	1634.0	2.6	178.1
-3434	-117.9	33.9	27.0	2091.0	336.0	1037.0	332.0	5.8	243.4
-...	...	...	...	...	...	...	...	...	...
-6759	-118.3	33.8	19.0	7023.0	1538.0	3993.0	1412.0	5.1	218.2
-9220	-119.1	34.4	48.0	1459.0	324.0	902.0	350.0	2.4	189.9
-13862	-122.0	37.3	26.0	1992.0	328.0	980.0	342.0	6.2	350.0
-3315	-117.9	33.8	10.0	3381.0	729.0	1584.0	636.0	5.4	235.4
-15359	-122.3	37.9	50.0	1829.0	536.0	1129.0	516.0	2.7	185.6
-17000 rows × 9 columns
 ```
