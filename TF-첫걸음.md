@@ -41,4 +41,14 @@ Series의 길이가 일치하지 않는 경우, 누락된 값은 특수 NA/NaN �
 
 대부분의 경우 전체 파일을 DataFrame으로 로드하여 사용합니다.
 ```python
+california_housing_dataframe = pd.read_csv("https://download.mlcc.google.com/mledu-datasets/california_housing_train.csv", sep=",")
 ```
+
+***
+
+Pandas의 좋은 기능 중 하나는 그래핑입니다.
+예를 들어 DataFrame.hist를 사용하면 한 열에서 값의 분포를 빠르게 검토할 수 있습니다.
+```python
+california_housing_dataframe.hist('housing_median_age')
+```
+!(/Users/user/Desktop/hist.png "DataFrame.hist")
