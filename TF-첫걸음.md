@@ -848,7 +848,7 @@ def my_input_fn(features, targets, batch_size=1, shuffle=True, num_epochs=None):
     """
   
     # Convert pandas data into a dict of np arrays.
-    features = {key:np.array(value) for key,value in dict(features).items()}                                           
+    features = {key:np.array(value) for key,value in dict(features).items()}
  
     # Construct a dataset, and configure batching/repeating.
     ds = Dataset.from_tensor_slices((features,targets)) # warning: 2GB limit
@@ -868,3 +868,24 @@ _ = linear_regressor.train(
     steps=100
 )
 ```
+
+## tf.estimator.LinearRegressor : train()
+
+```python
+train(
+    input_fn,
+    hooks=None,
+    steps=None,
+    max_steps=None,
+    saving_listeners=None
+)
+```
+Tensorflow API Docs :
+https://www.tensorflow.org/versions/r1.15/api_docs/python/tf/estimator/LinearRegressor#args_9
+
+steps는 지정 횟수만큼 모델을 학습시키며, tf.errors.OutOfRange error 또는 StopIteration exception이 발생하기 전까지만 학습합니다.
+
+```python
+dcomb = tf.data.Dataset.zip((dx, dy)).repeat().batch(3)
+```
+이와 같은 방법을 사용하여 OutOfRangeError를 발생시키지 않고 데이터 집합을 무한정 반복할 수 있으며, 직접 epoch 수를 제어하는 것이 좋습니다.
