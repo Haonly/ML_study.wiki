@@ -128,6 +128,8 @@ dtype: bool
 
 ***
 
+## 2.1 설정
+
 필요한 라이브러리들을 로드합니다.
 ```python
 from __future__ import print_function
@@ -165,4 +167,8 @@ california_housing_dataframe["median_house_value"] /= 1000.0
 california_housing_dataframe
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74796825-057d4f00-530d-11ea-96a1-70db908861eb.png)
+
+***
+
+## 데이터 조사
 
