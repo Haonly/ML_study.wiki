@@ -62,9 +62,15 @@ Feature와 Label의 관계를 정의합니다.
 모델 학습의 목표는 모든 예에서 평균적으로 작은 손실을 갖는 가중치와 편향의 집합을 찾는 것입니다.  
 ![image](https://user-images.githubusercontent.com/12610035/74754572-2b770500-52b5-11ea-9abd-c9813e94356b.png)  
 ## 손실 줄이기  
+머신러닝 알고리즘이 모델을 학습하는 데 사용하는 반복적인 시행착오 과정. 
+![image](https://user-images.githubusercontent.com/12610035/74796478-06fa4780-530c-11ea-965c-8e3c45575539.png)
 * ### 경사하강법  
-![image](https://user-images.githubusercontent.com/12610035/74754815-8dd00580-52b5-11ea-8e7f-b0e458112591.png)
-![image](https://user-images.githubusercontent.com/12610035/74754918-b0fab500-52b5-11ea-83cd-afc9cbff0861.png)
+![image](https://user-images.githubusercontent.com/12610035/74754815-8dd00580-52b5-11ea-8e7f-b0e458112591.png)  
+# 
+**전체 데이터 세트에 대해 상상할 수 있는 모든 가중치 값의 손실 함수를 계산한 결과**  
+![image](https://user-images.githubusercontent.com/12610035/74754918-b0fab500-52b5-11ea-83cd-afc9cbff0861.png)  
+#
+**경사하강법 도입**  
 ![image](https://user-images.githubusercontent.com/12610035/74755720-e48a0f00-52b6-11ea-97d0-f009987524e6.png)
 ![image](https://user-images.githubusercontent.com/12610035/74755134-08992080-52b6-11ea-960a-a8d5806d778e.png)
 
