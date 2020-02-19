@@ -977,5 +977,7 @@ with tf.Session() as sess:
 이렇게 될 것입니다.
 
 이 소스코드의 결과는
+
 ![image](https://user-images.githubusercontent.com/34606508/74863979-22a83100-5392-11ea-967e-88ddf65366eb.png)
+
 이렇게 나오게 됩니다.
