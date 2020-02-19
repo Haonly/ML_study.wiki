@@ -51,4 +51,4 @@ Pandas의 좋은 기능 중 하나는 그래핑입니다.
 ```python
 california_housing_dataframe.hist('housing_median_age')
 ```
-![DataFrame.hist](/Users/user/Desktop/hist.png "DataFrame.hist")
+![DataFrame.hist](/Users/user/Desktop/hist.png)
