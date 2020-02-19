@@ -1,9 +1,9 @@
-# Pandas
+# 1. Pandas
 Pandas는 데이터 분석 및 모델링에 중요한 라이브러리이며 TensorFlow 코딩에 널리 사용됩니다.
 
 ***
 
-## 기본 개념
+## 1.1 기본 개념
 
 기본적으로 Pandas API를 가져와서 API 버전을 출력하는 코드입니다.
 ```python
@@ -57,7 +57,7 @@ california_housing_dataframe.hist('housing_median_age')
 
 ***
 
-## 데이터 액세스
+## 1.2 데이터 액세스
 
 Python dict/list 작업을 사용하여 DataFrame 데이터에 액세스할 수 있습니다.
 ```python
@@ -88,3 +88,34 @@ San Jose
 1       San Jose     1015785
 ```
 
+## 1.3 데이터 조작
+
+Python의 기본 산술 연산을 Series에 적용할 수도 있습니다.
+```python
+population / 1000.
+```
+```
+0     852.469
+1    1015.785
+2     485.199
+dtype: float64
+```
+
+더 복잡한 단일 열 변환에는 Series.apply를 사용할 수 있습니다.
+```python
+population.apply(lambda val: val > 1000000)
+```
+```
+0    False
+1     True
+2    False
+dtype: bool
+```
+
+# 2. Tensorflow
+
+ **학습 목표:**
+  * 텐서플로우의 기초 개념을 학습한다
+  * 텐서플로우의 `LinearRegressor` 클래스를 사용하여 입력 특성 하나를 기반으로 지역별 주택 가격 중앙값을 예측한다
+  * 평균 제곱근 오차(RMSE)를 사용하여 모델 예측의 정확성을 평가한다
+  * 초매개변수를 조정하여 모델의 정확성을 개선한다
