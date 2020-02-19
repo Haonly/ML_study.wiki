@@ -37,3 +37,8 @@ pd.DataFrame({ 'City name': city_names, 'Population': population })
 ```
 Series의 길이가 일치하지 않는 경우, 누락된 값은 특수 NA/NaN 값으로 채워집니다.
 
+***
+
+대부분의 경우 전체 파일을 DataFrame으로 로드하여 사용합니다.
+```python
+```
