@@ -703,8 +703,6 @@ _ = plt.scatter(calibration_data["predictions"], calibration_data["targets"])
 ![image](https://user-images.githubusercontent.com/34606508/74805515-a298b180-5326-11ea-8db6-6fdd09e1bdcf.png)
 
 ***
-***
-***
 
 # 부록. TensorFlow Dataset
 
