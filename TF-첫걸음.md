@@ -3,7 +3,7 @@ Pandas는 데이터 분석 및 모델링에 중요한 라이브러리이며 Tens
 
 ***
 
-## 1.1 기본 개념
+## 1.1  기본 개념
 
 기본적으로 Pandas API를 가져와서 API 버전을 출력하는 코드입니다.
 ```python
@@ -57,7 +57,7 @@ california_housing_dataframe.hist('housing_median_age')
 
 ***
 
-## 1.2 데이터 액세스
+## 1.2  데이터 액세스
 
 Python dict/list 작업을 사용하여 DataFrame 데이터에 액세스할 수 있습니다.
 ```python
@@ -90,7 +90,7 @@ San Jose
 
 ***
 
-## 1.3 데이터 조작
+## 1.3  데이터 조작
 
 Python의 기본 산술 연산을 Series에 적용할 수도 있습니다.
 ```python
@@ -128,7 +128,7 @@ dtype: bool
 
 ***
 
-## 2.1 설정
+## 2.1  설정
 
 필요한 라이브러리들을 로드합니다.
 ```python
@@ -170,5 +170,5 @@ california_housing_dataframe
 
 ***
 
-## 데이터 조사
+## 2.2  데이터 조사
 
