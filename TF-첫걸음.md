@@ -17,3 +17,23 @@ Pandas의 기본 데이터 구조는 두 가지 클래스로 구현됩니다.
 
 * DataFrame은 행 및 이름 지정된 열이 포함된 관계형 데이터 테이블이라고 생각할 수 있습니다.
 * Series는 하나의 열입니다. DataFrame에는 하나 이상의 Series와 각 Series의 이름이 포함됩니다.
+
+***
+
+Series 객체를 만들면 하나의 열을 만들 수 있으며,
+DataFrame 객체는 string 열 이름과 매핑되는 'dict'를 각각의 Series에 전달하여 만들 수 있습니다.
+```python
+city_names = pd.Series(['San Francisco', 'San Jose', 'Sacramento'])
+population = pd.Series([852469, 1015785, 485199])
+
+pd.DataFrame({ 'City name': city_names, 'Population': population })
+```
+실행결과
+```
+	City name	Population
+0	San Francisco	852469
+1	San Jose	1015785
+2	Sacramento	485199
+```
+Series의 길이가 일치하지 않는 경우, 누락된 값은 특수 NA/NaN 값으로 채워집니다.
+
