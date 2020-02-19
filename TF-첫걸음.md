@@ -701,3 +701,112 @@ calibration_data = train_model(
 _ = plt.scatter(calibration_data["predictions"], calibration_data["targets"])
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74805515-a298b180-5326-11ea-8db6-6fdd09e1bdcf.png)
+
+***
+***
+***
+
+# 부록. TensorFlow Dataset
+
+위의 < 2. Tensorflow > 2.3 첫 번째 모델 만들기 > 의 소스코드에 사용되는 Dataset에 대한 추가 설명입니다.
+
+```python
+print(my_feature)
+```
+![image](https://user-images.githubusercontent.com/34606508/74854860-40ba6500-5383-11ea-947d-29ed93840746.png)
+
+위 실습에서 사용한 데이터의 양이 너무 많아 설명에 차질이 있으므로 head() 메서드를 사용하여 5개만 뽑아 사용합니다.
+
+```python
+print("\n===== dict =====")
+# Convert pandas data into a dict of np arrays.
+my_feature2 = {key:np.array(value) for key,value in dict(my_feature.head()).items()}                                           
+print(my_feature2)
+```
+![image](https://user-images.githubusercontent.com/34606508/74855071-8840f100-5383-11ea-87e7-00564edae8c8.png)
+
+## Dataset 생성
+
+```python
+# Construct a dataset, and configure batching/repeating.
+ds = Dataset.from_tensor_slices((my_feature2)) # warning: 2GB limit
+```
+## Iterator 생성 및 출력
+
+생성된 Dataset으로 부터 Iterator는 쉽게 생성할 수 있습니다. Dataset의 make_one_shot_iterator() 함수를 호출하면서, tf.data.Iterator를 생성할 수 있습니다. tf.data.Iterator는 아래와 같이 크게 두가지 동작을 제공합니다.
+
+  * Iterator.initializer : iterator 상태를 처음 초기화하거나 다시 초기화 하는 동작을 합니다.
+  * Iterator.get_next() : 다음 항목에 연결되어 있는 tf.Tensor 객체를 리턴합니다.
+
+아래와 같이 세션을 실행시켜서, 데이터를 가져와서 사용 할 수 있습니다.
+
+```python
+print("\n===== print =====")
+next_element = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    while True:
+        try:
+            print (sess.run(next_element))
+        except tf.errors.OutOfRangeError:
+            break
+```
+![image](https://user-images.githubusercontent.com/34606508/74855225-bfaf9d80-5383-11ea-8e8a-0b270277e703.png)
+
+batch() 메서드는 지정한 개수의 데이터를 묶어서 출력합니다.
+아래 소스코드는 인자로 받는 batch_size가 1인 예시입니다.
+
+```python
+print("\n===== batch =====")
+
+ds = ds.batch(1)
+
+next_element = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    while True:
+        try:
+            print (sess.run(next_element))
+        except tf.errors.OutOfRangeError:
+            break
+```
+![image](https://user-images.githubusercontent.com/34606508/74855372-eec60f00-5383-11ea-9239-9eff2e7cee13.png)
+
+repeat() 메서드는 데이터를 반복시킵니다. 인자로 숫자를 받으며, 지정하지 않을 경우 무한정 반복합니다.
+
+```python
+print("\n===== repeat =====")
+
+ds = ds.repeat(3)
+
+next_element = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    while True:
+        try:
+            print (sess.run(next_element))
+        except tf.errors.OutOfRangeError:
+            break
+```
+![image](https://user-images.githubusercontent.com/34606508/74855435-0ac9b080-5384-11ea-9254-6fc226dfd1d1.png)
+
+shuffle(buffer_size) 메서드는 buffer_size로 지정한 크기만큼의 버퍼에 기존 데이터를 담으며 무작위로 뽑아 출력해줍니다.
+동작방식은 다음과 같습니다.
+![image](https://user-images.githubusercontent.com/34606508/74856961-54b39600-5386-11ea-8aea-5b3032a03b55.png)
+출처 : https://stackoverflow.com/questions/53514495/what-does-batch-repeat-and-shuffle-do-with-tensorflow-dataset
+
+```python
+print("\n===== shuffle 3 =====")
+
+ds = ds.shuffle(buffer_size=3)
+
+next_element = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    while True:
+        try:
+            print (sess.run(next_element))
+        except tf.errors.OutOfRangeError:
+            break
+```
+![image](https://user-images.githubusercontent.com/34606508/74855661-54b29680-5384-11ea-8e86-cc9eeff1ce01.png)
