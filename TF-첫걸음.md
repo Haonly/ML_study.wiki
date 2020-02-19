@@ -751,6 +751,8 @@ with tf.Session() as sess:
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74855225-bfaf9d80-5383-11ea-8e8a-0b270277e703.png)
 
+## batch()
+
 batch() 메서드는 지정한 개수의 데이터를 묶어서 출력합니다.
 아래 소스코드는 인자로 받는 batch_size가 1인 예시입니다.
 
@@ -770,6 +772,8 @@ with tf.Session() as sess:
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74855372-eec60f00-5383-11ea-9239-9eff2e7cee13.png)
 
+## repeat()
+
 repeat() 메서드는 데이터를 반복시킵니다. 인자로 숫자를 받으며, 지정하지 않을 경우 무한정 반복합니다.
 
 ```python
@@ -788,10 +792,14 @@ with tf.Session() as sess:
 ```
 ![image](https://user-images.githubusercontent.com/34606508/74855435-0ac9b080-5384-11ea-9254-6fc226dfd1d1.png)
 
+## shuffle()
+
 shuffle(buffer_size) 메서드는 buffer_size로 지정한 크기만큼의 버퍼에 기존 데이터를 담으며 무작위로 뽑아 출력해줍니다.
 동작방식은 다음과 같습니다.
+
 ![image](https://user-images.githubusercontent.com/34606508/74856961-54b39600-5386-11ea-8aea-5b3032a03b55.png)
 출처 : https://stackoverflow.com/questions/53514495/what-does-batch-repeat-and-shuffle-do-with-tensorflow-dataset
+
 
 ```python
 print("\n===== shuffle 3 =====")
