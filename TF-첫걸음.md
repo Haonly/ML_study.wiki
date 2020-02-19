@@ -915,3 +915,67 @@ steps와 num_epochs는 서로 독립적인 조건이라고 할 수 있습니다.
 2번 조건이 충족되기 전에 1번 조건이 충족되므로 함수는 1번 조건에 의해 종료됩니다.
 
 출처 : http://imsjhong.blogspot.com/2017/07/tensorflow-2.html
+
+***
+
+위 실습 소스코드에서 step이 3이라 가정하고 3번의 함수 호출을 풀어서 표현하면
+```python
+# 1 step
+print("=== step 1 ===")
+my_feature2 = {key:np.array(value) for key,value in dict(my_feature.head()).items()}                                           
+
+# Construct a dataset, and configure batching/repeating.
+ds = Dataset.from_tensor_slices((my_feature2, targets.head())) # warning: 2GB limit
+
+ds = ds.batch(1).repeat(1)
+    
+# Shuffle the data, if specified.
+ds = ds.shuffle(buffer_size=10000)
+
+# Return the next batch of data.
+ft, lb = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    print (sess.run([ft, lb]))
+
+# 2 step
+print("\n\n=== step 2 ===")
+my_feature2 = {key:np.array(value) for key,value in dict(my_feature.head()).items()}                                           
+
+# Construct a dataset, and configure batching/repeating.
+ds = Dataset.from_tensor_slices((my_feature2, targets.head())) # warning: 2GB limit
+
+ds = ds.batch(1).repeat(1)
+    
+# Shuffle the data, if specified.
+ds = ds.shuffle(buffer_size=10000)
+
+# Return the next batch of data.
+ft, lb = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    print (sess.run([ft, lb]))
+
+# 3 step
+print("\n\n=== step 3 ===")
+my_feature2 = {key:np.array(value) for key,value in dict(my_feature.head()).items()}                                           
+
+# Construct a dataset, and configure batching/repeating.
+ds = Dataset.from_tensor_slices((my_feature2, targets.head())) # warning: 2GB limit
+
+ds = ds.batch(1).repeat(1)
+    
+# Shuffle the data, if specified.
+ds = ds.shuffle(buffer_size=10000)
+
+# Return the next batch of data.
+ft, lb = ds.make_one_shot_iterator().get_next()
+
+with tf.Session() as sess:
+    print (sess.run([ft, lb]))
+```
+이렇게 될 것입니다.
+
+이 소스코드의 결과는
+![image](https://user-images.githubusercontent.com/34606508/74863979-22a83100-5392-11ea-967e-88ddf65366eb.png)
+이렇게 나오게 됩니다.
