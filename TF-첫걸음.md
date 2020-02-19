@@ -290,3 +290,81 @@ def my_input_fn(features, targets, batch_size=1, shuffle=True, num_epochs=None):
     return features, labels
 ```
 
+***
+
+### 5단계: 모델 학습
+
+ 이제 linear_regressor로부터 train()을 호출하여 모델을 학습시킬 수 있습니다. 
+
+`my_feature` 및 `target`을 인수로 전달할 수 있도록 `my_input_fn`을 `lambda`에 래핑합니다. 
+자세한 내용은 [텐서플로우 입력 함수 가이드](https://www.tensorflow.org/get_started/input_fn#passing_input_fn_data_to_your_model)를 참조하세요. 
+
+처음에는 100단계만 학습하려고 합니다.
+```python
+_ = linear_regressor.train(
+        input_fn = lambda:my_input_fn(my_feature, targets),
+        steps=100
+    )
+```
+
+***
+
+### 6단계: 모델 평가
+
+모델이 학습 중에 학습 데이터에 얼마나 맞춰졌는지 확인하기 위해 학습 데이터로 예측을 실행합니다.
+
+**참고:** 학습 오차는 모델이 학습 데이터에 얼마나 맞춰졌는지를 나타내는 척도이지만 모델이 **_새 데이터로 일반화_**되는 정도를 측정하지는 **_않습니다._** 
+(이후 실습에서는 모델의 일반화 능력을 평가할 수 있도록 데이터를 분할하는 방법을 알아봅니다.)
+
+```python
+# Create an input function for predictions.
+# Note: Since we're making just one prediction for each example, we don't 
+# need to repeat or shuffle the data here.
+prediction_input_fn =lambda: my_input_fn(my_feature, targets, num_epochs=1, shuffle=False)
+
+# Call predict() on the linear_regressor to make predictions.
+predictions = linear_regressor.predict(input_fn=prediction_input_fn)
+
+# Format predictions as a NumPy array, so we can calculate error metrics.
+predictions = np.array([item['predictions'][0] for item in predictions])
+
+# Print Mean Squared Error and Root Mean Squared Error.
+mean_squared_error = metrics.mean_squared_error(predictions, targets)
+root_mean_squared_error = math.sqrt(mean_squared_error)
+print("Mean Squared Error (on training data): %0.3f" % mean_squared_error)
+print("Root Mean Squared Error (on training data): %0.3f" % root_mean_squared_error)
+```
+```
+Mean Squared Error (on training data): 56308.998
+Root Mean Squared Error (on training data): 237.295
+```
+
+우수한 모델인가요? 이 오차가 얼마나 큰지 어떻게 판단할 수 있을까요?
+
+평균 제곱 오차(MSE)는 해석하기가 어려울 수 있으므로 평균 제곱근 오차(RMSE)를 대신 참고하는 경우가 많습니다. RMSE의 장점은 원래 타겟과 동일한 척도로 해석할 수 있다는 것입니다.
+
+RMSE를 타겟의 최소값과 최대값의 차와 비교해 보겠습니다.
+
+```python
+min_house_value = california_housing_dataframe["median_house_value"].min()
+max_house_value = california_housing_dataframe["median_house_value"].max()
+min_max_difference = max_house_value - min_house_value
+
+print("Min. Median House Value: %0.3f" % min_house_value)
+print("Max. Median House Value: %0.3f" % max_house_value)
+print("Difference between Min. and Max.: %0.3f" % min_max_difference)
+print("Root Mean Squared Error: %0.3f" % root_mean_squared_error)
+```
+```
+Min. Median House Value: 14.999
+Max. Median House Value: 500.001
+Difference between Min. and Max.: 485.002
+Root Mean Squared Error: 237.295
+```
+
+오차 범위가 타겟 값 범위의 거의 절반에 달합니다. 오차를 이보다 줄일 수 있을까요?
+
+이 질문이야말로 모든 모델 개발자들의 숙제입니다. 모델 오차를 줄이는 몇 가지 기본적인 전략을 수립해 보겠습니다.
+
+가장 처음에 할 수 있는 일은 **전반적 요약 통계**를 참조하여 **예측과 타겟의 일치율**을 조사하는 것입니다.
+
