@@ -548,8 +548,7 @@ train_model(
     batch_size=5
 )
 ```
-![image](https://user-images.githubusercontent.com/34606508/74804384-70d21b80-5323-11ea-96bc-05203b733639.png)
-![image](https://user-images.githubusercontent.com/34606508/74804408-88a99f80-5323-11ea-8353-ba030f2f3fdc.png)
+![image](https://user-images.githubusercontent.com/34606508/74805577-da9ff480-5326-11ea-9d31-3abd6121bce8.png)
 
 ### 모델 조정에 대한 표준 휴리스틱이 있는가?
 
