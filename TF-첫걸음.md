@@ -540,14 +540,14 @@ train_model(
 )
 ```
 
-가능한 해결 방법 중 하나
-'''python
+가능한 해결 방법 중 하나입니다.
+```python
 train_model(
     learning_rate=0.00002,
     steps=500,
     batch_size=5
 )
-'''
+```
 ![image](https://user-images.githubusercontent.com/34606508/74804384-70d21b80-5323-11ea-96bc-05203b733639.png)
 ![image](https://user-images.githubusercontent.com/34606508/74804408-88a99f80-5323-11ea-8353-ba030f2f3fdc.png)
 
@@ -578,3 +578,127 @@ train_model(
 
 ***
 
+## 3.1  설정
+
+이전 실습과 같은 데이터를 사용합니다.
+```python
+from __future__ import print_function
+
+import math
+
+from IPython import display
+from matplotlib import cm
+from matplotlib import gridspec
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import sklearn.metrics as metrics
+%tensorflow_version 1.x
+import tensorflow as tf
+from tensorflow.python.data import Dataset
+
+tf.logging.set_verbosity(tf.logging.ERROR)
+pd.options.display.max_rows = 10
+pd.options.display.float_format = '{:.1f}'.format
+
+california_housing_dataframe = pd.read_csv("https://download.mlcc.google.com/mledu-datasets/california_housing_train.csv", sep=",")
+
+california_housing_dataframe = california_housing_dataframe.reindex(
+    np.random.permutation(california_housing_dataframe.index))
+california_housing_dataframe["median_house_value"] /= 1000.0
+california_housing_dataframe
+```
+![image](https://user-images.githubusercontent.com/34606508/74804630-2d2be180-5324-11ea-8bdc-1187296070c9.png)
+
+***
+
+이전 실습에서 사용했던 my_input_fn 입력 함수와 train_model 모델 학습용 함수가 정의되어 있다고 가정합니다.
+
+## 실습 1: 합성 특성 사용해 보기
+
+`total_rooms` 특성과 `population` 특성은 모두 특정 지역의 합계를 계수합니다.
+
+그런데 지역마다 인구밀도가 다르다면 어떻게 될까요? `total_rooms`와 `population`의 비율로 합성 특성을 만들면 지역의 인구밀도와 주택 가격 중앙값의 관계를 살펴볼 수 있습니다.
+
+아래 셀에서 `rooms_per_person`이라는 특성을 만들고 `train_model()`의 `input_feature`로 사용합니다.
+
+학습률을 조정하여 이 단일 특성으로 성능을 어디까지 올릴 수 있을까요? 성능이 높다는 것은 회귀선이 데이터에 잘 부합하고 최종 RMSE가 낮다는 의미입니다.
+
+```python
+california_housing_dataframe["rooms_per_person"] = (
+    california_housing_dataframe["total_rooms"] / california_housing_dataframe["population"])
+
+calibration_data = train_model(
+    learning_rate=0.05,
+    steps=500,
+    batch_size=5,
+    input_feature="rooms_per_person")
+```
+![image](https://user-images.githubusercontent.com/34606508/74805529-afb5a080-5326-11ea-86a3-86141e76e8e6.png)
+
+***
+
+## 실습 2: 이상점 식별
+
+예측과 목표값을 비교한 산포도를 작성하면 모델의 성능을 시각화할 수 있습니다. 
+이상적인 상태는 완벽한 상관성을 갖는 대각선이 그려지는 것입니다.
+
+실습 1에서 학습한 rooms-per-person 모델을 사용한 예측과 타겟에 대해 Pyplot의 `scatter()`로 산포도를 작성합니다.
+
+특이한 점이 눈에 띄나요? `rooms_per_person`의 값 분포를 조사하여 소스 데이터를 추적해 보세요.
+
+```python
+plt.figure(figsize=(15, 6))
+plt.subplot(1, 2, 1)
+plt.scatter(calibration_data["predictions"], calibration_data["targets"])
+```
+![image](https://user-images.githubusercontent.com/34606508/74805051-6f095780-5325-11ea-8bfc-a472d58e16f3.png)
+
+데이터를 보면 대부분의 산포점이 직선을 이룹니다. 이 선은 수직에 가까운데, 여기에 대해서는 나중에 설명합니다. 지금은 선에서 벗어난 점에 대해 집중할 때입니다. 이러한 점은 비교적 적은 편입니다.
+
+rooms_per_person의 히스토그램을 그려보면 입력 데이터에서 몇 개의 이상점을 발견할 수 있습니다.
+
+```python
+plt.subplot(1, 2, 2)
+_ = california_housing_dataframe["rooms_per_person"].hist()
+```
+
+***
+
+## 작업 3: 이상점 삭제
+
+`rooms_per_person`의 이상점 값을 적당한 최소값 또는 최대값으로 설정하여 모델의 적합성을 더 높일 수 있는지 살펴보세요.
+
+다음은 Pandas `Series`에 함수를 적용하는 방법을 간단히 보여주는 예제입니다.
+
+    clipped_feature = my_dataframe["my_feature_name"].apply(lambda x: max(x, 0))
+
+위와 같은 `clipped_feature`는 `0` 미만의 값을 포함하지 않습니다.
+
+***
+
+실습 2에서 작성한 히스토그램을 보면 대부분의 값이 5 미만입니다. 
+rooms_per_person을 5에서 잘라내고 히스토그램을 작성하여 결과를 다시 확인해 봅니다.
+
+```python
+california_housing_dataframe["rooms_per_person"] = (
+    california_housing_dataframe["rooms_per_person"]).apply(lambda x: min(x, 5))
+
+_ = california_housing_dataframe["rooms_per_person"].hist()
+```
+![image](https://user-images.githubusercontent.com/34606508/74805310-11293f80-5326-11ea-81ae-1ab0d73f7850.png)
+
+삭제가 효과가 있었는지 확인하기 위해 학습을 다시 실행하고 보정 데이터를 한 번 더 출력해 봅니다.
+```python
+calibration_data = train_model(
+    learning_rate=0.05,
+    steps=500,
+    batch_size=5,
+    input_feature="rooms_per_person")
+```
+![image](https://user-images.githubusercontent.com/34606508/74805461-7d0ba800-5326-11ea-8023-0ccb091e7bc7.png)
+
+```python
+_ = plt.scatter(calibration_data["predictions"], calibration_data["targets"])
+```
+![image](https://user-images.githubusercontent.com/34606508/74805515-a298b180-5326-11ea-8db6-6fdd09e1bdcf.png)
