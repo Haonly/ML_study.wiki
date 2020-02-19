@@ -172,3 +172,8 @@ california_housing_dataframe
 
 ## 2.2  데이터 조사
 
+각 열에 대해 예의 개수, 평균, 표준편차, 최대값, 최소값, 다양한 분위 등 몇 가지 유용한 통계를 간단히 요약하여 출력할 수 있습니다.
+```python
+california_housing_dataframe.describe()
+```
+
