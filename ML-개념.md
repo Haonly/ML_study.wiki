@@ -72,7 +72,10 @@ Feature와 Label의 관계를 정의합니다.
 ![image](https://user-images.githubusercontent.com/12610035/74754815-8dd00580-52b5-11ea-8e7f-b0e458112591.png)  
 # 
 **전체 데이터 세트에 대해 상상할 수 있는 모든 가중치 값의 손실 함수를 계산한 결과**  
-![image](https://user-images.githubusercontent.com/12610035/74754918-b0fab500-52b5-11ea-83cd-afc9cbff0861.png)  
+![image](https://user-images.githubusercontent.com/12610035/74754918-b0fab500-52b5-11ea-83cd-afc9cbff0861.png) 
+
+**Normal Equation**  
+<img width="818" alt="스크린샷 2020-02-20 오전 10 04 43" src="https://user-images.githubusercontent.com/12610035/74890979-01166c00-53c9-11ea-8926-4fe2d3f6ccb8.png">  
 
 * ### 경사하강법  
 ![image](https://user-images.githubusercontent.com/12610035/74755720-e48a0f00-52b6-11ea-97d0-f009987524e6.png)
