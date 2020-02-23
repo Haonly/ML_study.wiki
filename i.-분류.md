@@ -29,6 +29,12 @@
 
 ## True vs. False and Positive vs. Negative
 
+분류 모델의 예측 성공률, 즉 라벨과 모델의 분류 사이의 상관관계를 NxN 표로 요약할 수 있습니다. 
+혼동행렬의 축 중 하나는 모델이 예측한 라벨이고, 다른 축은 실제 라벨입니다. N은 클래스 수를 나타냅니다. 
+이진 분류 문제에서는 N=2입니다.
+
+'늑대 예측' 모델을 에로 발생할 수 있는 4가지 결과를 요약하면 다음과 같이 2x2 혼동행렬(confusion matrix)을 사용해 나타낼 수 있습니다.
+
 ![image](https://user-images.githubusercontent.com/34606508/75114049-24c20680-5696-11ea-87af-79a5d0c60313.png)
 
 TP=참 양성(True Positives), FP=허위 양성(False Positives)
