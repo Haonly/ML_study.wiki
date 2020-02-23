@@ -32,6 +32,7 @@
 ![image](https://user-images.githubusercontent.com/34606508/75114049-24c20680-5696-11ea-87af-79a5d0c60313.png)
 
 TP=참 양성(True Positives), TN=참 음성(True Negatives)
+
 FP=허위 양성(False Positives), FN=허위 음성(False Negatives)
 
 ## 정확성(Accuracy)
