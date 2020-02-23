@@ -238,6 +238,15 @@ def my_input_fn(features, targets, batch_size=1, shuffle=True, num_epochs=None):
     features, labels = ds.make_one_shot_iterator().get_next()
     return features, labels
 ```
+#### 아래의 LinearRegressor 대신 DNNRegressor 사용
+```python
+linear_regressor = tf.estimator.LinearRegressor(
+      feature_columns=feature_columns,
+      optimizer=my_optimizer
+  )
+```
+* `hidden_units` feature 추가
+---
 ```python
 def train_nn_regression_model(
     learning_rate,
