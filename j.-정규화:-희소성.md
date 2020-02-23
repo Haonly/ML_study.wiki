@@ -64,11 +64,13 @@ L1 정규화 비교
 1.
 ![image](https://user-images.githubusercontent.com/12610035/75115981-47105000-56a7-11ea-94b5-2ae3f741351a.png)
 
-2.
-![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
+
+2. ![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
+
 
 3.
 ![image](https://user-images.githubusercontent.com/12610035/75115993-57c0c600-56a7-11ea-94b5-d122ec504d2e.png)
+
 
 4.
 ![image](https://user-images.githubusercontent.com/12610035/75115988-51324e80-56a7-11ea-8335-df1924b5d97c.png)
@@ -79,8 +81,11 @@ L1 정규화 비교
 
 
 
-L1 정규화는 다음과 같은 특성에 정확하게 가중치 0을 부여할 수 있으므로 주의하세요.
-약하게나마 유용한 특성
-다른 스케일 적용시 매우 유용한 특성
-비슷하게 유용한 다른 특성과 상관 관계가 매우 높은 유용한 특성
+L1 정규화는 다음과 같은 특성에 정확하게 가중치 0을 부여할 수 있으므로 주의해야한다
+
+* 약하게나마 유용한 특성
+
+* 다른 스케일 적용시 매우 유용한 특성
+
+* 비슷하게 유용한 다른 특성과 상관 관계가 매우 높은 유용한 특성
 ***
