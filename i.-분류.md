@@ -47,7 +47,7 @@ FN=허위 음성(False Negatives), TN=참 음성(True Negatives)
 비공식적으로 정확성은 모델의 예측이 얼마나 정확한가를 보여줍니다. 
 공식적으로 정확성의 정의는 다음과 같습니다.
 
-![image](https://user-images.githubusercontent.com/34606508/75115900-6490ea00-56a6-11ea-8213-6b50a73b7de9.png)
+![image](https://user-images.githubusercontent.com/34606508/75115935-c18ca000-56a6-11ea-9b9d-9feb2a46bc93.png)
 
 이진 분류에서는 다음과 같이 양성과 음성을 기준으로 정확성을 계산할 수도 있습니다.
 
@@ -55,7 +55,7 @@ FN=허위 음성(False Negatives), TN=참 음성(True Negatives)
 
 예를 들어, 악성으로 분류된 종양(포지티브 클래스)과 양성으로 분류된 종양(네거티브 클래스) 모델 100개가 있다고 했을 때, 정확성을 계산한다면
 
-![image](https://user-images.githubusercontent.com/34606508/75113862-cea09380-5694-11ea-85e8-0fc7d531c0de.png)
+![image](https://user-images.githubusercontent.com/34606508/75115900-6490ea00-56a6-11ea-8213-6b50a73b7de9.png)
 
 ![image](https://user-images.githubusercontent.com/34606508/75114032-0cea8280-5696-11ea-97d9-9c1210f80581.png)
 
