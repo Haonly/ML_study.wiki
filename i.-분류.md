@@ -47,7 +47,7 @@ FN=허위 음성(False Negatives), TN=참 음성(True Negatives)
 비공식적으로 정확성은 모델의 예측이 얼마나 정확한가를 보여줍니다. 
 공식적으로 정확성의 정의는 다음과 같습니다.
 
-![image](https://user-images.githubusercontent.com/34606508/75113996-e0366b00-5695-11ea-9eee-570160318b33.png)
+![image](https://user-images.githubusercontent.com/34606508/75115900-6490ea00-56a6-11ea-8213-6b50a73b7de9.png)
 
 이진 분류에서는 다음과 같이 양성과 음성을 기준으로 정확성을 계산할 수도 있습니다.
 
