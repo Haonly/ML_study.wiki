@@ -23,17 +23,18 @@
 
 * 손실함수 값이 작아지는 방향으로만 진행되는 것이 아니라, 가중치 W값들 역시 최소가 되도록 진행
 
-**경사하강법 (Cost function을 가중치 W에 대해서 편미분 수행)**
+* 경사하강법 (Cost function을 가중치 W에 대해서 편미분 수행)
 
 ![image](https://user-images.githubusercontent.com/12610035/75115651-dddb0d80-56a3-11ea-8b3e-77b6061d1633.png)
 
 * 직전 가중치로부터 일정 비율만큼 감소
+#
 
 ### L1 정규화
 
 ![image](https://user-images.githubusercontent.com/12610035/75115781-48d91400-56a5-11ea-8e55-ccdefe37a050.png)
 
-**경사하강법 (Cost function을 가중치 W에 대해서 편미분 수행)**
+* 경사하강법 (Cost function을 가중치 W에 대해서 편미분 수행)
 
 ![image](https://user-images.githubusercontent.com/12610035/75115793-5e4e3e00-56a5-11ea-9541-70ba79e8cfa5.png)
 
@@ -43,11 +44,14 @@
 
 * 따라서, L1을 통해 가중치가 제거될 수 있다
 
+###
+
 ## L1 정규화와 L2 정규화가 가중치 네트워크에 미치는 영향 비교
 
 * L1 정규화만 가중치를 0으로 만든다
 
 ![image](https://user-images.githubusercontent.com/12610035/75115868-20054e80-56a6-11ea-823b-83d3053310e0.png)
+
 
 
 ## L1 정규화 비교
@@ -62,21 +66,27 @@
 * L2에서 L1으로 정규화를 전환하면 테스트 손실과 학습 손실 사이의 델타가 대폭 감소
 
 * L2에서 L1으로 정규화를 전환하면 학습된 모든 가중치를 완화한다
+#
 
 ### 1. L2 정규화, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115981-47105000-56a7-11ea-94b5-2ae3f741351a.png)
 
+#
 
 ### 2. L2 정규화, 0.3 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
 
+#
 
 ### 3. L1 정규화, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115993-57c0c600-56a7-11ea-94b5-d122ec504d2e.png)
 
+#
 
 ### 4. L1 정규화, 0.3 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115988-51324e80-56a7-11ea-8335-df1924b5d97c.png)
+
+#
 
 ### L1 정규화, 높은 정규화율
 
@@ -84,7 +94,7 @@
 
 ![image](https://user-images.githubusercontent.com/12610035/75115995-5b544d00-56a7-11ea-969f-1ea8c4a1045c.png)
 
-
+#
 
 **L1 정규화는 다음과 같은 특성에 정확하게 가중치 0을 부여할 수 있으므로 주의해야한다**
 
