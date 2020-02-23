@@ -68,22 +68,22 @@
 * L2에서 L1으로 정규화를 전환하면 학습된 모든 가중치를 완화한다
 #
 
-### 1. L2 정규화, 0.1 정규화율
+### 1) L2, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115981-47105000-56a7-11ea-94b5-2ae3f741351a.png)
 
 #
 
-### 2. L2 정규화, 0.3 정규화율
+### 2) L2, 0.3 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
 
 #
 
-### 3. L1 정규화, 0.1 정규화율
+### 3) L1, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115993-57c0c600-56a7-11ea-94b5-d122ec504d2e.png)
 
 #
 
-### 4. L1 정규화, 0.3 정규화율
+### 4) L1, 0.3 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115988-51324e80-56a7-11ea-8335-df1924b5d97c.png)
 
 #
