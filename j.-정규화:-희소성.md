@@ -13,9 +13,9 @@
 
 특성을 없애면 RAM이 절약되고 모델의 노이즈가 줄어들 수 있다
 
-**페널티 최소화**
+## 페널티 최소화
 
-L2 정규화
+### L2 정규화
 
 ![image](https://user-images.githubusercontent.com/12610035/75115644-c69c2000-56a3-11ea-9fac-370c0a0080c3.png)
 
@@ -27,7 +27,7 @@ L2 정규화
 
 직전 가중치로부터 일정 비율만큼 감소
 
-L1 정규화
+### L1 정규화
 
 ![image](https://user-images.githubusercontent.com/12610035/75115781-48d91400-56a5-11ea-8e55-ccdefe37a050.png)
 
@@ -41,14 +41,14 @@ L1 정규화
 
 따라서, L1을 통해 가중치가 제거될 수 있다
 
-**L1 정규화와 L2 정규화가 가중치 네트워크에 미치는 영향 비교**
+## L1 정규화와 L2 정규화가 가중치 네트워크에 미치는 영향 비교
 
 L1 정규화만 가중치를 0으로 만든다
 
 ![image](https://user-images.githubusercontent.com/12610035/75115868-20054e80-56a6-11ea-823b-83d3053310e0.png)
 
 
-L1 정규화 비교
+## L1 정규화 비교
 
 |작업|정규화 유형|정규화율(람다)|학습 손실-테스트 손실|
 |-|---|---|---------------------|
@@ -61,18 +61,19 @@ L1 정규화 비교
 
 * L2에서 L1으로 정규화를 전환하면 학습된 모든 가중치를 완화한다
 
-1.
+### 1. L2 정규화, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115981-47105000-56a7-11ea-94b5-2ae3f741351a.png)
 
 
-2. ![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
+### 2. L2 정규화, 0.3 정규화율
+![image](https://user-images.githubusercontent.com/12610035/75115985-4d9ec780-56a7-11ea-8af0-82789b09bd30.png)
 
 
-3.
+### 3. L1 정규화, 0.1 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115993-57c0c600-56a7-11ea-94b5-d122ec504d2e.png)
 
 
-4.
+### 4. L1 정규화, 0.3 정규화율
 ![image](https://user-images.githubusercontent.com/12610035/75115988-51324e80-56a7-11ea-8335-df1924b5d97c.png)
 
 * L1 정규화율을 높이면 일반적으로 학습된 가중치가 완화되지만, 정규화율이 지나치게 높아지면 모델이 수렴할 수 없고 손실도 굉장히 높아진다
