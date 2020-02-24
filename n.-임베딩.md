@@ -167,3 +167,496 @@ Ex) 강아지 = [0.2 1.8 1.1 -2.1 1.1 2.8 ... 중략 ...] # 이 벡터의 차원
 ## 임베딩 획득하기(Obtaining Embeddings)
 
 .
+.
+.
+
+## 실습 : 희소 데이터 및 임베딩
+
+학습 목표:
+
+   * 영화 리뷰 문자열 데이터를 희소 특성 벡터로 변환한다.
+   * 희소 특성 벡터를 사용하여 감정 분석 선형 모델을 구현한다.
+   * 데이터를 두 차원으로 투영하는 임베딩을 사용하여 감정 분석 DNN 모델을 구현한다.
+   * 임베딩을 시각화하여 단어 간의 관계에 대해 모델이 학습한 내용을 확인한다.
+
+### 설정
+
+```python
+from __future__ import print_function
+
+import collections
+import io
+import math
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+%tensorflow_version 1.x
+import tensorflow as tf
+from IPython import display
+from sklearn import metrics
+
+tf.logging.set_verbosity(tf.logging.ERROR)
+train_url = 'https://download.mlcc.google.com/mledu-datasets/sparse-data-embedding/train.tfrecord'
+train_path = tf.keras.utils.get_file(train_url.split('/')[-1], train_url)
+test_url = 'https://download.mlcc.google.com/mledu-datasets/sparse-data-embedding/test.tfrecord'
+test_path = tf.keras.utils.get_file(test_url.split('/')[-1], test_url)
+```
+
+### 감정 분석 모델 만들기
+
+이 데이터로 감정 분석 모델을 학습시켜 리뷰가 전반적으로 긍정적(라벨 1)인지 아니면 부정적(라벨 0)인지를 예측해 보겠습니다.
+
+이렇게 하려면 문자열 값인 단어를 어휘, 즉 데이터에 나올 것으로 예상되는 각 단어의 목록을 사용하여 특성 벡터로 변환합니다. 
+이 실습을 진행하기 위해 제한된 단어 집합을 갖는 소규모 어휘를 만들었습니다. 
+이러한 단어는 대부분 긍정 또는 부정을 강하게 암시하는 것이 밝혀졌지만 일부분은 단순히 흥미를 위해 추가되었습니다.
+
+어휘의 각 단어는 특성 벡터의 좌표에 매핑됩니다. 
+예의 문자열 값인 단어를 이 특성 벡터로 변환하기 위해, 예 문자열에 어휘 단어가 나오지 않으면 각 좌표의 값에 0을 입력하고 어휘 단어가 나오면 1을 입력하도록 인코딩하겠습니다. 
+예의 단어 중 어휘에 나오지 않는 단어는 무시됩니다.
+
+### 입력 파이프라인 구축
+
+우선 텐서플로우 모델로 데이터를 가져오는 입력 파이프라인을 구성하겠습니다. 다음 함수를 사용하여 TFRecord 형식인 입력 및 테스트 데이터를 파싱하고 특성과 해당 라벨로 이루어진 dict를 반환할 수 있습니다.
+
+```python
+def _parse_function(record):
+  """Extracts features and labels.
+  
+  Args:
+    record: File path to a TFRecord file    
+  Returns:
+    A `tuple` `(labels, features)`:
+      features: A dict of tensors representing the features
+      labels: A tensor with the corresponding labels.
+  """
+  features = {
+    "terms": tf.VarLenFeature(dtype=tf.string), # terms are strings of varying lengths
+    "labels": tf.FixedLenFeature(shape=[1], dtype=tf.float32) # labels are 0 or 1
+  }
+  
+  parsed_features = tf.parse_single_example(record, features)
+  
+  terms = parsed_features['terms'].values
+  labels = parsed_features['labels']
+
+  return  {'terms':terms}, labels
+```
+
+함수가 정상적으로 작동하는지 확인하기 위해 학습 데이터에 대한 TFRecordDataset를 생성하고 위 함수를 사용하여 데이터를 특성 및 라벨에 매핑합니다.
+
+```python
+# Create the Dataset object.
+ds = tf.data.TFRecordDataset(train_path)
+# Map features and labels with the parse function.
+ds = ds.map(_parse_function)
+
+ds
+```
+
+```
+<DatasetV1Adapter shapes: ({terms: (?,)}, (1,)), types: ({terms: tf.string}, tf.float32)>
+
+```
+
+학습 데이터 세트에서 첫 예를 확인합니다.
+```python
+n = ds.make_one_shot_iterator().get_next()
+sess = tf.Session()
+sess.run(n)
+```
+
+```
+({'terms': array([b'but', b'it', b'does', b'have', b'some', b'good', b'action',
+         b'and', b'a', b'plot', b'that', b'is', b'somewhat', b'interesting',
+         b'.', b'nevsky', b'acts', b'like', b'a', b'body', b'builder',
+         b'and', b'he', b'isn', b"'", b't', b'all', b'that', b'attractive',
+         b',', b'in', b'fact', b',', b'imo', b',', b'he', b'is', b'ugly',
+         b'.', b'(', b'his', b'acting', b'skills', b'lack', b'everything',
+         b'!', b')', b'sascha', b'is', b'played', b'very', b'well', b'by',
+         b'joanna', b'pacula', b',', b'but', b'she', b'needed', b'more',
+         b'lines', b'than', b'she', b'was', b'given', b',', b'her',
+         b'character', b'needed', b'to', b'be', b'developed', b'.',
+         b'there', b'are', b'way', b'too', b'many', b'men', b'in', b'this',
+         b'story', b',', b'there', b'is', b'zero', b'romance', b',', b'too',
+         b'much', b'action', b',', b'and', b'way', b'too', b'dumb', b'of',
+         b'an', b'ending', b'.', b'it', b'is', b'very', b'violent', b'.',
+         b'i', b'did', b'however', b'love', b'the', b'scenery', b',',
+         b'this', b'movie', b'takes', b'you', b'all', b'over', b'the',
+         b'world', b',', b'and', b'that', b'is', b'a', b'bonus', b'.', b'i',
+         b'also', b'liked', b'how', b'it', b'had', b'some', b'stuff',
+         b'about', b'the', b'mafia', b'in', b'it', b',', b'not', b'too',
+         b'much', b'or', b'too', b'little', b',', b'but', b'enough',
+         b'that', b'it', b'got', b'my', b'attention', b'.', b'the',
+         b'actors', b'needed', b'to', b'be', b'more', b'handsome', b'.',
+         b'.', b'.', b'the', b'biggest', b'problem', b'i', b'had', b'was',
+         b'that', b'nevsky', b'was', b'just', b'too', b'normal', b',',
+         b'not', b'sexy', b'enough', b'.', b'i', b'think', b'for', b'most',
+         b'guys', b',', b'sascha', b'will', b'be', b'hot', b'enough', b',',
+         b'but', b'for', b'us', b'ladies', b'that', b'are', b'fans', b'of',
+         b'action', b',', b'nevsky', b'just', b'doesn', b"'", b't', b'cut',
+         b'it', b'.', b'overall', b',', b'this', b'movie', b'was', b'fine',
+         b',', b'i', b'didn', b"'", b't', b'love', b'it', b'nor', b'did',
+         b'i', b'hate', b'it', b',', b'just', b'found', b'it', b'to', b'be',
+         b'another', b'normal', b'action', b'flick', b'.'], dtype=object)},
+ array([0.], dtype=float32))
+```
+
+이제 텐서플로우 에스티메이터 개체의 train() 메소드에 전달할 수 있는 정식 입력 함수를 만들겠습니다.
+
+```python
+# Create an input_fn that parses the tf.Examples from the given files,
+# and split them into features and targets.
+def _input_fn(input_filenames, num_epochs=None, shuffle=True):
+  
+  # Same code as above; create a dataset and map features and labels.
+  ds = tf.data.TFRecordDataset(input_filenames)
+  ds = ds.map(_parse_function)
+
+  if shuffle:
+    ds = ds.shuffle(10000)
+
+  # Our feature data is variable-length, so we pad and batch
+  # each field of the dataset structure to whatever size is necessary.     
+  ds = ds.padded_batch(25, ds.output_shapes)
+  
+  ds = ds.repeat(num_epochs)
+
+  
+  # Return the next batch of data.
+  features, labels = ds.make_one_shot_iterator().get_next()
+  return features, labels
+```
+
+***
+
+### 희소 입력 및 명시적 어휘와 함께 선형 모델 사용
+
+첫 번째 모델로서 50개의 정보 단어를 사용하여 LinearClassifier 모델을 만들겠습니다. 
+처음에는 단순하게 시작하는 것이 좋습니다.
+
+다음 코드는 단어에 대한 특성 열을 만듭니다. 
+categorical_column_with_vocabulary_list 함수는 문자열과 특성 벡터 간의 매핑을 포함하는 특성 열을 만듭니다.
+
+```python
+# 50 informative terms that compose our model vocabulary. 
+informative_terms = ("bad", "great", "best", "worst", "fun", "beautiful",
+                     "excellent", "poor", "boring", "awful", "terrible",
+                     "definitely", "perfect", "liked", "worse", "waste",
+                     "entertaining", "loved", "unfortunately", "amazing",
+                     "enjoyed", "favorite", "horrible", "brilliant", "highly",
+                     "simple", "annoying", "today", "hilarious", "enjoyable",
+                     "dull", "fantastic", "poorly", "fails", "disappointing",
+                     "disappointment", "not", "him", "her", "good", "time",
+                     "?", ".", "!", "movie", "film", "action", "comedy",
+                     "drama", "family")
+
+terms_feature_column = tf.feature_column.categorical_column_with_vocabulary_list(key="terms", vocabulary_list=informative_terms)
+```
+
+다음으로, LinearClassifier를 생성하고 학습 세트로 학습시킨 후 평가 세트로 평가합니다.
+
+```python
+my_optimizer = tf.train.AdagradOptimizer(learning_rate=0.1)
+my_optimizer = tf.contrib.estimator.clip_gradients_by_norm(my_optimizer, 5.0)
+
+feature_columns = [ terms_feature_column ]
+
+
+classifier = tf.estimator.LinearClassifier(
+  feature_columns=feature_columns,
+  optimizer=my_optimizer,
+)
+
+classifier.train(
+  input_fn=lambda: _input_fn([train_path]),
+  steps=1000)
+
+evaluation_metrics = classifier.evaluate(
+  input_fn=lambda: _input_fn([train_path]),
+  steps=1000)
+print("Training set metrics:")
+for m in evaluation_metrics:
+  print(m, evaluation_metrics[m])
+print("---")
+
+evaluation_metrics = classifier.evaluate(
+  input_fn=lambda: _input_fn([test_path]),
+  steps=1000)
+
+print("Test set metrics:")
+for m in evaluation_metrics:
+  print(m, evaluation_metrics[m])
+print("---")
+```
+
+```
+Training set metrics:
+accuracy 0.78724
+accuracy_baseline 0.5
+auc 0.87138754
+auc_precision_recall 0.8644617
+average_loss 0.4538115
+label/mean 0.5
+loss 11.345287
+precision 0.78902036
+prediction/mean 0.47662082
+recall 0.78416
+global_step 1000
+---
+Test set metrics:
+accuracy 0.7814
+accuracy_baseline 0.5
+auc 0.8686097
+auc_precision_recall 0.86183673
+average_loss 0.45640853
+label/mean 0.5
+loss 11.4102125
+precision 0.7841047
+prediction/mean 0.4761499
+recall 0.77664
+global_step 1000
+---
+```
+
+***
+
+### 심층신경망(DNN) 모델 사용
+
+위 모델은 선형 모델입니다. 비교적 좋은 성능을 발휘하지만, DNN 모델로 성능을 더 높일 수 있을까요?
+
+LinearClassifier를 DNNClassifier로 교체해 보겠습니다.
+
+```python
+##################### Here's what we changed ##################################
+classifier = tf.estimator.DNNClassifier(                                      #
+  feature_columns=[tf.feature_column.indicator_column(terms_feature_column)], #
+  hidden_units=[20,20],                                                       #
+  optimizer=my_optimizer,                                                     #
+)                                                                             #
+###############################################################################
+
+try:
+  classifier.train(
+    input_fn=lambda: _input_fn([train_path]),
+    steps=1000)
+
+  evaluation_metrics = classifier.evaluate(
+    input_fn=lambda: _input_fn([train_path]),
+    steps=1)
+  print("Training set metrics:")
+  for m in evaluation_metrics:
+    print(m, evaluation_metrics[m])
+  print("---")
+
+  evaluation_metrics = classifier.evaluate(
+    input_fn=lambda: _input_fn([test_path]),
+    steps=1)
+
+  print("Test set metrics:")
+  for m in evaluation_metrics:
+    print(m, evaluation_metrics[m])
+  print("---")
+except ValueError as err:
+  print(err)
+```
+
+```
+Training set metrics:
+accuracy 0.84
+accuracy_baseline 0.6
+auc 0.82000005
+auc_precision_recall 0.70013124
+average_loss 0.504135
+label/mean 0.4
+loss 12.603375
+precision 0.8
+prediction/mean 0.38947654
+recall 0.8
+global_step 1000
+---
+Test set metrics:
+accuracy 0.84
+accuracy_baseline 0.52
+auc 0.8942307
+auc_precision_recall 0.8958955
+average_loss 0.3964013
+label/mean 0.52
+loss 9.910032
+precision 0.8
+prediction/mean 0.55009604
+recall 0.9230769
+global_step 1000
+---
+```
+
+***
+
+### DNN 모델에 임베딩 사용
+
+임베딩 열을 사용하여 DNN 모델을 구현합니다. 임베딩 열은 희소 데이터를 입력으로 취하고 저차원 밀집 벡터를 출력으로 반환합니다.
+
+**참고**: 희소 데이터로 모델을 학습시킬 때 embedding_column은 일반적으로 연산 효율이 가장 높은 옵션입니다. 
+
+다음을 수행합니다.
+
+   * 데이터를 2개의 차원으로 투영하는 embedding_column을 사용하여 모델의 특성 열을 정의합니다. embedding_column의 함수 시그니처에 대한 자세한 내용은 TF 문서를 참조하세요.
+   * 다음과 같은 사양으로 DNNClassifier를 정의합니다.
+      * 각각 20개 유닛을 포함하는 히든 레이어 2개
+      * Adagrad 최적화, 학습률 0.1
+      * gradient_clip_norm을 5.0으로 지정
+
+참고: 실무에서는 2보다 높은 50 또는 100차원으로 투영하게 됩니다. 그러나 여기에서는 시각화하기 쉽도록 2차원만 사용합니다.
+
+```python
+########################## SOLUTION CODE ########################################
+terms_embedding_column = tf.feature_column.embedding_column(terms_feature_column, dimension=2)
+feature_columns = [ terms_embedding_column ]
+
+my_optimizer = tf.train.AdagradOptimizer(learning_rate=0.1)
+my_optimizer = tf.contrib.estimator.clip_gradients_by_norm(my_optimizer, 5.0)
+
+classifier = tf.estimator.DNNClassifier(
+  feature_columns=feature_columns,
+  hidden_units=[20,20],
+  optimizer=my_optimizer
+)
+#################################################################################
+
+classifier.train(
+  input_fn=lambda: _input_fn([train_path]),
+  steps=1000)
+
+evaluation_metrics = classifier.evaluate(
+  input_fn=lambda: _input_fn([train_path]),
+  steps=1000)
+print("Training set metrics:")
+for m in evaluation_metrics:
+  print(m, evaluation_metrics[m])
+print("---")
+
+evaluation_metrics = classifier.evaluate(
+  input_fn=lambda: _input_fn([test_path]),
+  steps=1000)
+
+print("Test set metrics:")
+for m in evaluation_metrics:
+  print(m, evaluation_metrics[m])
+print("---")
+```
+
+```
+Training set metrics:
+accuracy 0.78324
+accuracy_baseline 0.5
+auc 0.86830276
+auc_precision_recall 0.85773283
+average_loss 0.4572924
+label/mean 0.5
+loss 11.43231
+precision 0.8013448
+prediction/mean 0.46491173
+recall 0.7532
+global_step 1000
+---
+Test set metrics:
+accuracy 0.77912
+accuracy_baseline 0.5
+auc 0.8675083
+auc_precision_recall 0.85630345
+average_loss 0.45865536
+label/mean 0.5
+loss 11.466384
+precision 0.80005157
+prediction/mean 0.46413144
+recall 0.74424
+global_step 1000
+---
+```
+
+***
+
+### 임베딩이 실제로 적용되는지 확인
+
+위 모델에서 사용한 embedding_column은 제대로 작동하는 것 같지만, 내부적으로는 어떻게 사용되는지 알 수가 없습니다. 
+모델에서 내부적으로 임베딩을 실제로 사용하는지 확인하려면 어떻게 해야 할까요?
+
+우선 모델의 텐서를 살펴보겠습니다.
+
+```python
+classifier.get_variable_names()
+```
+
+```
+['dnn/hiddenlayer_0/bias',
+ 'dnn/hiddenlayer_0/bias/t_0/Adagrad',
+ 'dnn/hiddenlayer_0/kernel',
+ 'dnn/hiddenlayer_0/kernel/t_0/Adagrad',
+ 'dnn/hiddenlayer_1/bias',
+ 'dnn/hiddenlayer_1/bias/t_0/Adagrad',
+ 'dnn/hiddenlayer_1/kernel',
+ 'dnn/hiddenlayer_1/kernel/t_0/Adagrad',
+ 'dnn/input_from_feature_columns/input_layer/terms_embedding/embedding_weights',
+ 'dnn/input_from_feature_columns/input_layer/terms_embedding/embedding_weights/t_0/Adagrad',
+ 'dnn/logits/bias',
+ 'dnn/logits/bias/t_0/Adagrad',
+ 'dnn/logits/kernel',
+ 'dnn/logits/kernel/t_0/Adagrad',
+ 'global_step']
+```
+
+이제 'dnn/input_from_feature_columns/input_layer/terms_embedding/...'이라는 임베딩 레이어가 있음을 확인할 수 있습니다. 
+여기에서 흥미로운 점은 이 레이어는 여타 히든 레이어와 마찬가지로 모델의 다른 부분과 함께 동시에 학습된다는 점입니다.
+
+임베딩 레이어가 올바른 형태로 되어 있을까요? 
+
+**참고**: 여기에서 사용하는 임베딩은 50차원 벡터를 2차원으로 투영하는 행렬입니다.
+
+```python
+classifier.get_variable_value('dnn/input_from_feature_columns/input_layer/terms_embedding/embedding_weights').shape
+```
+
+```
+(50, 2)
+```
+
+***
+
+### 임베딩 조사
+
+이제 실제 임베딩 공간을 조사하여 각 단어가 결국 어느 위치에 배치되었는지 확인해 보겠습니다.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+embedding_matrix = classifier.get_variable_value('dnn/input_from_feature_columns/input_layer/terms_embedding/embedding_weights')
+
+for term_index in range(len(informative_terms)):
+  # Create a one-hot encoding for our term.  It has 0s everywhere, except for
+  # a single 1 in the coordinate that corresponds to that term.
+  term_vector = np.zeros(len(informative_terms))
+  term_vector[term_index] = 1
+  # We'll now project that one-hot vector into the embedding space.
+  embedding_xy = np.matmul(term_vector, embedding_matrix)
+  plt.text(embedding_xy[0],
+           embedding_xy[1],
+           informative_terms[term_index])
+
+# Do a little setup to make sure the plot displays nicely.
+plt.rcParams["figure.figsize"] = (15, 15)
+plt.xlim(1.2 * embedding_matrix.min(), 1.2 * embedding_matrix.max())
+plt.ylim(1.2 * embedding_matrix.min(), 1.2 * embedding_matrix.max())
+plt.show() 
+```
+
+![image](https://user-images.githubusercontent.com/34606508/75129847-845bf880-570e-11ea-95f2-25f4797f6291.png)
+
+모델을 다시 학습시킨 후(위 DNN 모델에 임베딩 사용) 다시 실행
+
+![image](https://user-images.githubusercontent.com/34606508/75129992-41e6eb80-570f-11ea-9ae7-dd0ada925328.png)
+
+한 번 더 반복
+
+![image](https://user-images.githubusercontent.com/34606508/75130049-94c0a300-570f-11ea-9769-c2842b43f825.png)
+
