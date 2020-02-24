@@ -15,6 +15,7 @@
 * 예를 들어 거의 모든 것의 이미지를 식별할 수 있는 다중 클래스 분류 모델
 
 ## 일대다
+* 모델 내의 가능한 클래스마다 하나의 로지스틱 회귀 출력 노드를 사용한다
 
 ![image](https://user-images.githubusercontent.com/12610035/75128971-32b16f00-570a-11ea-9961-16b74ce4f79c.png)
 
@@ -28,11 +29,17 @@ logistic regression의 구분자가 되는 h 함수는 각각의 i class에 대�
 
 * 일대다는 클래스 갯수가 늘면 점점 더 비효율적이다
 
+* 각 출력 노드가 다른 클래스를 나타내는 심층신경망을 사용하여 훨씬 더 효율적인 일대다 모델을 만들 수 있다
+
 ## 소프트맥스
 
-![image](https://user-images.githubusercontent.com/12610035/75130730-37c6ec00-5713-11ea-95f9-d2880281fdb9.png)
+![image](https://user-images.githubusercontent.com/12610035/75129162-1530d500-570b-11ea-807b-fddc3b679daf.png)
 
-![image](https://user-images.githubusercontent.com/12610035/75130734-3bf30980-5713-11ea-98a4-40440405a88c.png)
+* 소프트맥스는 출력 레이어 바로 앞의 신경망 레이어를 통해 구현된다
+
+* 소프트맥스 레이어의 노드 수는 출력 레이어와 같아야 한다
+
+
 * 로지스틱 회귀는 0과 1.0 사이의 소수를 생성한다
 
   예를 들어 이메일 분류자의 로지스틱 회귀 출력이 0.8이면 이메일이 스팸일 확률이 80%이고 스팸이 아닐 확률이 20%임을 나타낸다
@@ -44,13 +51,6 @@ logistic regression의 구분자가 되는 h 함수는 각각의 i class에 대�
   소수 확률의 합은 1.0이며 이 제약조건을 추가하면 제약조건을 추가하지 않은 경우보다 더 빠르게 수렴을 학습할 수 있다
 
 ![image](https://user-images.githubusercontent.com/12610035/75129151-09451300-570b-11ea-9165-aa5c1f0fe513.png)
-
-* 소프트맥스는 출력 레이어 바로 앞의 신경망 레이어를 통해 구현된다
-
-* 소프트맥스 레이어의 노드 수는 출력 레이어와 같아야 한다
-
-![image](https://user-images.githubusercontent.com/12610035/75129162-1530d500-570b-11ea-807b-fddc3b679daf.png)
-
 
 ### 1. 전체 소프트맥스
   즉 모든 가능한 클래스의 확률을 계산하는 소프트맥스
