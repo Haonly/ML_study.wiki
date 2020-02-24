@@ -394,3 +394,8 @@ _ = train_nn_regression_model(
     validation_targets=validation_targets)
 ```
 ![image](https://user-images.githubusercontent.com/23096309/75129502-9b015000-570c-11ea-96d5-3f985d85df46.png)
+
+---
+#### 참고 자료
+- 구글 머신러닝 단기 집중 과정
+- [블로그 자로](https://ratsgo.github.io/from%20frequency%20to%20semantics/2017/03/11/embedding/)
