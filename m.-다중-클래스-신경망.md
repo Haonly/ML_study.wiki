@@ -16,8 +16,6 @@
 
 ## 일대다
 
-### One vs all
-
 ![image](https://user-images.githubusercontent.com/12610035/75128971-32b16f00-570a-11ea-9961-16b74ce4f79c.png)
 
 logistic regression의 구분자가 되는 h 함수는 각각의 i class에 대해서 y가 i가 되는 가능성을 나타냅니다.
