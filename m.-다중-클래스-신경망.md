@@ -30,6 +30,9 @@ logistic regression의 구분자가 되는 h 함수는 각각의 i class에 대�
 
 ## 소프트맥스
 
+![image](https://user-images.githubusercontent.com/12610035/75130730-37c6ec00-5713-11ea-95f9-d2880281fdb9.png)
+
+![image](https://user-images.githubusercontent.com/12610035/75130734-3bf30980-5713-11ea-98a4-40440405a88c.png)
 * 로지스틱 회귀는 0과 1.0 사이의 소수를 생성한다
 
   예를 들어 이메일 분류자의 로지스틱 회귀 출력이 0.8이면 이메일이 스팸일 확률이 80%이고 스팸이 아닐 확률이 20%임을 나타낸다
