@@ -235,6 +235,11 @@ def model_size(estimator):
 
 ![image](https://user-images.githubusercontent.com/12610035/75123596-30401c80-56ec-11ea-97cf-7b085da14d3e.png)
 
+### 정규화된 모델 사이즈
+
+![image](https://user-images.githubusercontent.com/12610035/75124050-f2dd8e00-56ef-11ea-8371-f5bf67ecd401.png)
+
+
 ```
 
 ***
