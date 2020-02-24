@@ -107,18 +107,22 @@
 ***
 ## 실습
 
-## 희소성과 L1 정규화
+### 희소성과 L1 정규화
 
 **목표**
 *  L1 정규화를 적용하여 희소성을 높임으로써 모델의 크기를 축소한다
 
 *  모델의 크기를 계산한다
 
+### 모델 축소
+
 고차원 선형 모델에서는 경사 기반 최적화의 일종인 FTRL이 유용하다
 
 이 알고리즘의 장점은 여러 가지 계수의 학습률을 서로 다르게 조정한다
 
 L1 정규화를 사용할 때 표준 경사하강법보다 뛰어난 결과를 산출한다
+
+### 정규화율 설정
 
 ```python
 linear_classifier = train_linear_classifier_model(
@@ -145,30 +149,6 @@ def train_linear_classifier_model(
     training_targets,
     validation_examples,
     validation_targets):
-  """Trains a linear regression model.
-  
-  In addition to training, this function also prints training progress information,
-  as well as a plot of the training and validation loss over time.
-  
-  Args:
-    learning_rate: A `float`, the learning rate.
-    regularization_strength: A `float` that indicates the strength of the L1
-       regularization. A value of `0.0` means no regularization.
-    steps: A non-zero `int`, the total number of training steps. A training step
-      consists of a forward and backward pass using a single batch.
-    feature_columns: A `set` specifying the input feature columns to use.
-    training_examples: A `DataFrame` containing one or more columns from
-      `california_housing_dataframe` to use as input features for training.
-    training_targets: A `DataFrame` containing exactly one column from
-      `california_housing_dataframe` to use as target for training.
-    validation_examples: A `DataFrame` containing one or more columns from
-      `california_housing_dataframe` to use as input features for validation.
-    validation_targets: A `DataFrame` containing exactly one column from
-      `california_housing_dataframe` to use as target for validation.
-      
-  Returns:
-    A `LinearClassifier` object trained on the training data.
-  """
 
   periods = 7
   steps_per_period = steps / periods
@@ -234,6 +214,7 @@ def train_linear_classifier_model(
 
   return linear_classifier
 ```
+### 모델 사이즈 계산
 
 ```python
 def model_size(estimator):
