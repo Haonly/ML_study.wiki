@@ -166,9 +166,46 @@ Ex) 강아지 = [0.2 1.8 1.1 -2.1 1.1 2.8 ... 중략 ...] # 이 벡터의 차원
 
 ## 임베딩 획득하기(Obtaining Embeddings)
 
-.
-.
-.
+### 표준 차원 축소 기법
+- 저차원 공간에서 고차원 공간의 중요한 구조를 캡쳐할 수 있는 여러 가지 수학적 기법이 존재
+- <u>주성분 분석</u>([PCA](https://en.wikipedia.org/wiki/Principal_component_analysis)): 데이터의 <b>분산(variance)</b>을 최대한 보존함녀서 서로 직교하는 새 기저(축)을 찾아, 고차원 공간의 표본들을 선형 연관성이 없는 저차원 공간으로 변환하는 기법 
+  - [에니메이션](https://imgur.com/Uv2dlsH) - 핑크색 사선축이 원 데이터의 분산을 최대한 보존하는 새 기저로 PCA의 목적은 이 축을 찾는 것
+
+### Word2vec
+- 단어를 벡터로 바꾸는 방법론으로 <b>`CBOW(Continuous Bag of Words`</b> 와 <b>`Skip-Gram`</b> 두 가지 방식이 있음
+- <b>`CBOW(Continuous Bag of Words`</b>의 경우 주변 단어들을 가지고 중심에 있는 단어를 맞추는 방식
+  - <I>나는 ___에 양치하러 간다.</I>
+  - 위와 같이 주변 단어를 가지고 중심에 있는 단어를 맞춤으로써 단어 벡터들을 만들어 내는 방법
+- <b>`Skip-Gram`</b> 은 중심에 있는 단어로 주변 단어를 예측
+  - <I>___ 외나무다리에서 ___</I>
+  - `'원수'`와 `'외나무다리'`가 연관있는 단어들은 아니지만 자주 같이 쓰이는 <b>연어(collocation)</b>
+- 빈도수, 관련도, 동시 등장 정보(문맥 상의 정보 활용), 코사인 유사도(조건부 확률)
+
+- Skip-Gram 예시
+
+![image](https://user-images.githubusercontent.com/23096309/75130413-925f4880-5711-11ea-9b17-75b9fa4e8030.png)
+
+### 모델의 일부로서의 임베딩 학습
+- 임베딩을 대상 작업을 위한 신경망의 일부로서 학습할 수도 있음.
+- 다른 특성 및 hidden layer와 결합할 수 있음
+
+![image](https://user-images.githubusercontent.com/23096309/75130809-92f8de80-5713-11ea-8272-976e1d817ff1.png)
+
+- 협업 필터링 데이터에서 영화 임베딩을 학습하는 아키텍쳐
+
+#### Neural Network
+
+![image](https://user-images.githubusercontent.com/23096309/75130979-3ba73e00-5714-11ea-8ed7-1a32a82df496.png)
+- 영화 추천을 예로 들면, 아래의 수만개의 node는 영화를 말하며 한가지 검정 node는 3 빨강, 보라, 갈색의 상위 node로 들어가며,
+
+![image](https://user-images.githubusercontent.com/23096309/75131073-9e003e80-5714-11ea-9c88-d1b07c2cde98.png)
+
+- 저 검은 node(영화)의 특성은 3차원의 벡터`(0.9, 0.2, 0.4)`로 embedding 됨
+
+### 임베딩 차원의 개수
+- 고차원 임베딩은 입력값 간의 관계를 더 정확히 표현
+- <b>Downside</b>: overfitting 될 확률이 높아져 학습 속도가 느려짐
+---
 
 ## 실습 : 희소 데이터 및 임베딩
 
@@ -660,3 +697,7 @@ plt.show()
 
 ![image](https://user-images.githubusercontent.com/34606508/75130049-94c0a300-570f-11ea-9769-c2842b43f825.png)
 
+---
+#### 참고 자료
+- 구글 머신러닝 단기 집중 과정
+- [블로그 자로](https://ratsgo.github.io/from%20frequency%20to%20semantics/2017/03/11/embedding/)
