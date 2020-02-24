@@ -229,6 +229,10 @@ def model_size(estimator):
       size += np.count_nonzero(estimator.get_variable_value(variable))
   return size
 
+![image](https://user-images.githubusercontent.com/12610035/75123605-477f0a00-56ec-11ea-9907-063bc0e3bf1f.png)
+
+![image](https://user-images.githubusercontent.com/12610035/75123596-30401c80-56ec-11ea-97cf-7b085da14d3e.png)
+
 ```
 
 ***
